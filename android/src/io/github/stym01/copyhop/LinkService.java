@@ -57,7 +57,8 @@ public class LinkService extends Service {
     static volatile String host;       // where the PC is, or null while disconnected
     static volatile String lastText;   // last text that crossed the bridge, so it never bounces back
     static volatile boolean autoClip;  // is the automatic clipboard reader running
-    static volatile boolean autoRefused; // the user said no to log access, so don't ask on every visit
+    static volatile boolean autoRefused; // asked enough times; don't nag on every visit
+    private static int refusals;
     private volatile boolean asking;
     static volatile LinkService me;
 
@@ -484,7 +485,10 @@ public class LinkService extends Service {
             // Android 13+ asks the user here. It can also refuse by itself, without showing anything.
             long t = System.currentTimeMillis();
             boolean ok = logsReadable();
-            autoRefused = !ok && System.currentTimeMillis() - t > 1500;
+            // An instant no is Android's own, and a slow one may be too, so ask again next time the app opens.
+            if (ok) refusals = 0; else if (System.currentTimeMillis() - t > 1500) refusals++;
+            autoRefused = refusals >= 3;
+            Log.i(TAG, "log access: " + ok);
             autoClip = ok && alive;
             asking = false;
             MainActivity.event("{\"type\":\"setup\"}");
@@ -504,7 +508,7 @@ public class LinkService extends Service {
         }, "auto-clip").start();
     }
 
-    synchronized void stopAuto() { autoRefused = false; if (logcat != null) logcat.destroy(); }
+    synchronized void stopAuto() { autoRefused = false; refusals = 0; if (logcat != null) logcat.destroy(); }
 
     /** Without permission, logcat still runs but shows only our own lines. */
     private boolean logsReadable() {

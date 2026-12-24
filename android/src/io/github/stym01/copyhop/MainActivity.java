@@ -100,7 +100,13 @@ public class MainActivity extends Activity {
         LinkService.kick(this);
         event("{\"type\":\"setup\"}");
         event("{\"type\":\"item\"}");
-        web.postDelayed(() -> { LinkService s = LinkService.me; if (s != null && shown == this) s.startAuto(); }, 600);
+        web.postDelayed(this::startAuto, 600);
+    }
+
+    /** Asks for log access if it is needed. Not during the setup steps: Android refuses while another prompt is up. */
+    private void startAuto() {
+        LinkService s = LinkService.me;
+        if (s != null && shown == this && !guiding) s.startAuto();
     }
 
     @Override protected void onPause() { super.onPause(); if (shown == this) shown = null; }
@@ -177,6 +183,7 @@ public class MainActivity extends Activity {
         } catch (JSONException ignored) { }
         guiding = false;
         event("{\"type\":\"setup\"}");
+        web.postDelayed(this::startAuto, 800);
     }
     private final List<String> asked = new ArrayList<>();
 
@@ -280,7 +287,7 @@ public class MainActivity extends Activity {
                 o.put(option("images", "Save PC screenshots", "Images copied on the PC go to your gallery"));
                 o.put(option("shots", "Send my screenshots", "New screenshots go to your PC"));
                 if (LinkService.autoAllowed(c)) o.put(option("auto", "Send copies automatically",
-                        LinkService.autoClip ? "Running" : LinkService.autoRefused ? "Not allowed. Turn this off and on to ask again." : "Starting. Allow log access if asked."));
+                        LinkService.autoClip ? "Running" : LinkService.autoRefused ? "Not allowed. Turn this off and on to ask again." : "Waiting. Open the app again and allow log access."));
                 if (Dial.available(c)) o.put(option("control", "Let my PC control this phone", "Shows this screen on your paired PC. Works from anywhere."));
                 return new JSONObject().put("pc", Conf.paired(c) ? Conf.pc(c) : "").put("connected", LinkService.host != null).put("far", Far.is(LinkService.host))
                         .put("setup", setup()).put("options", o).toString();
