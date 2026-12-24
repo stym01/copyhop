@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Set up CopyHop</title>
+<style>
+:root{color-scheme:light dark;--a:#0f766e;--bg:#f4f7f6;--card:#fff;--t:#14201e;--m:#5b6b68}
+@media(prefers-color-scheme:dark){:root{--a:#2dd4bf;--bg:#0e1514;--card:#18211f;--t:#e6efed;--m:#93a5a1}}
+body{font:17px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--t);margin:0;padding:28px 20px;max-width:480px;margin:auto}
+h1{font-size:26px;margin:0 0 20px}.c{background:var(--card);border-radius:18px;padding:20px;margin-bottom:14px}
+h2{font-size:18px;margin:0 0 4px}p{margin:0 0 14px;color:var(--m)}
+a{display:block;text-align:center;background:var(--a);color:#fff;text-decoration:none;font-weight:600;padding:15px;border-radius:12px}
+@media(prefers-color-scheme:dark){a{color:#06211d}}
+.alt{margin:12px 0 0;font-size:15px;text-align:center}a.t{display:inline;background:none;color:var(--a);padding:0;text-decoration:underline}
+</style>
+<h1>Set up CopyHop</h1>
+<div class="c"><h2>1. Install the app</h2><p>Open the download when it finishes. If Android asks, allow your browser to install apps. Already installed? Skip to step 2.</p><a href="https://github.com/stym01/copyhop/releases/latest/download/CopyHop.apk">Download app</a><p class="alt">Didn't work? <a class="t" href="/CopyHop.apk">Get it straight from your PC</a></p></div>
+<div class="c"><h2>2. Connect to your PC</h2><p id="s">Come back to this page after installing, then tap Connect.</p><a id="go">Connect</a></div>
+<script>
+const h=location.hash.slice(1);
+if(h)document.getElementById('go').href='copyhop://pair?'+h;
+else document.getElementById('s').textContent='Scan the QR code on your PC again to connect.';
+</script></html>

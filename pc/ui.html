@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CopyHop</title>
+<style>
+:root{color-scheme:light dark;--bg:#f3f6f5;--card:#fff;--line:#dde5e3;--t:#13201e;--m:#5d6d6a;--a:#0f766e;--on:#fff;--soft:#d9efeb;--bad:#b42318}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1413;--card:#17201e;--line:#26322f;--t:#e7efed;--m:#92a4a0;--a:#2dd4bf;--on:#05201c;--soft:#143a35;--bad:#ff8a7a}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--t);font:15px/1.45 "Segoe UI",Roboto,system-ui,sans-serif}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible,textarea:focus-visible,.item:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:14px 16px 8px;padding-top:max(14px,env(safe-area-inset-top))}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+h1{font-size:20px;margin:0;font-weight:650}
+#conn{display:flex;align-items:center;gap:7px;color:var(--m);font-size:13px;flex:1;min-width:0}
+#conn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#conn i{width:9px;height:9px;border-radius:50%;background:#a3aeab;flex:none}#conn.ok i{background:#16a34a}
+.icon{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;flex:none}
+.icon:hover{background:var(--line)}
+svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.big{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 10px;font-weight:600;display:flex;gap:9px;align-items:center;justify-content:center}
+.big.p{background:var(--a);color:var(--on);border-color:var(--a)}
+#search{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.chips{display:flex;gap:7px;overflow-x:auto;padding:10px 0 4px;scrollbar-width:none}
+.chips button{padding:6px 13px;border-radius:99px;color:var(--m);white-space:nowrap}
+.chips button[aria-pressed=true]{background:var(--soft);color:var(--t);font-weight:600}
+main{padding:4px 16px 90px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:9px;overflow:hidden;cursor:pointer}
+.item:hover{border-color:var(--a)}
+.item pre{margin:0;padding:12px 14px 4px;font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.item img{display:block;width:100%;max-height:230px;object-fit:contain;background:var(--bg)}
+.file{display:flex;gap:11px;align-items:center;padding:12px 14px 4px}
+.file b{font-weight:600;overflow-wrap:anywhere}
+.foot{display:flex;align-items:center;padding:0 4px 3px 14px;color:var(--m);font-size:12.5px}
+.foot span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot .icon{width:40px;height:38px}.foot svg{width:17px;height:17px}.foot .on{color:var(--a)}.foot .on svg{fill:currentColor}
+.empty{text-align:center;color:var(--m);padding:50px 20px}
+#more{width:100%;padding:13px;color:var(--a);font-weight:600}
+#toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,90px);background:var(--t);color:var(--bg);padding:11px 18px;border-radius:12px;transition:transform .18s;z-index:30;max-width:88vw;text-align:center;pointer-events:none}
+#toast.show{transform:translate(-50%,0)}
+dialog{border:0;border-radius:20px;background:var(--card);color:var(--t);padding:20px;width:min(430px,92vw);max-height:88vh;overflow:auto}
+dialog::backdrop{background:#0008}
+dialog h2{margin:0 0 6px;font-size:19px}dialog p{margin:0 0 14px;color:var(--m)}
+.row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.row div{flex:1}.row small{color:var(--m);display:block}
+.row button.do{background:var(--a);color:var(--on);border-radius:10px;padding:8px 14px;font-weight:600}
+.row .done{color:var(--a);font-weight:600}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--a);flex:none}
+.fine{font-size:13px;margin:-4px 0 14px!important}ol{margin:0 0 14px;padding-left:22px}li{margin-bottom:7px}.close.go{background:var(--a);color:var(--on)}.close:disabled{opacity:.6}
+.close{width:100%;margin-top:12px;padding:12px;border-radius:12px;background:var(--soft);font-weight:600}.close.go{background:var(--a);color:var(--on)}
+#qr{display:block;width:min(290px,100%);margin:6px auto 14px;border-radius:12px;background:#fff}
+textarea{width:100%;min-height:120px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;resize:vertical}
+#banner{background:var(--soft);border-radius:14px;padding:12px 14px;margin-bottom:10px;width:100%;text-align:left;font-weight:600}
+#drop{position:fixed;inset:12px;border:3px dashed var(--a);border-radius:20px;background:color-mix(in srgb,var(--bg) 90%,transparent);display:grid;place-items:center;font-size:20px;font-weight:600;z-index:40}
+.danger{color:var(--bad)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header>
+ <div class="top"><h1>CopyHop</h1><div id="conn" role="status"><i></i><span>Connecting…</span></div>
+  <button class="icon" id="gear" aria-label="Settings"></button></div>
+ <button id="banner" hidden></button>
+ <div class="actions" id="actions"></div>
+ <input id="search" type="search" placeholder="Search everything you copied" aria-label="Search history">
+ <div class="chips" id="chips"></div>
+</header>
+<main><div id="list"></div><button id="more" hidden>Show older</button></main>
+<div id="toast" role="status"></div><div id="drop" hidden>Drop to send to your phone</div>
+<dialog id="dlg"></dialog><input type="file" id="pick" multiple hidden>
+<script>
+"use strict";
+const N=window.Native||null, $=s=>document.querySelector(s);
+const I={copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/>',
+ pin:'<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.700 19.400l1.200-6L3.400 9.300l6-.7z"/>',
+ del:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',down:'<path d="M12 4v11m-5-4 5 5 5-5M5 20h14"/>',
+ phone:'<rect x="7" y="2.500" width="10" height="19" rx="2"/><path d="M11 18.500h2"/>',
+ file:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.600 5.600l2.100 2.100m8.600 8.600 2.100 2.100m0-12.800-2.100 2.100m-8.600 8.600-2.100 2.100"/>',
+ folder:'<path d="M3 6h6l2 2h10v11H3z"/>',type:'<path d="M4 20h4L19 9l-4-4L4 16z"/>'};
+const svg=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
+$('#gear').innerHTML=svg('gear');
+
+// ---- transport: fetch on the PC, the native bridge on the phone
+const waiting={};let nid=0;
+window.__cb=(id,ok,body)=>{const w=waiting[id];delete waiting[id];if(!w)return;
+ let v=body;try{v=JSON.parse(body)}catch{}ok?w[0](v):w[1](new Error(typeof v==='string'&&v?v:'Something went wrong'))};
+async function api(method,path,body){
+ if(N)return new Promise((a,b)=>{const id=++nid;waiting[id]=[a,b];N.call(id,method,path,body===undefined?'':JSON.stringify(body))});
+ let r;try{r=await fetch(path,{method,body:body===undefined?undefined:JSON.stringify(body)})}catch{throw new Error('CopyHop is not running')}
+ if(!r.ok)throw new Error(await r.text()||'Something went wrong');return r.json()}
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2200)}
+window.toast=toast;
+const run=f=>async e=>{try{await f(e)}catch(x){toast(x.message)}};
+
+// ---- list
+let items=[],kind='',query='',loadNo=0;
+const size=b=>b<1024?b+' B':b<1048576?(b/1024).toFixed(0)+' KB':b<1073741824?(b/1048576).toFixed(1)+' MB':(b/1073741824).toFixed(1)+' GB';
+function when(ts){const d=new Date(ts*1000),n=new Date(),s=(n-d)/1000;
+ if(s<60)return'Just now';if(s<3600)return Math.floor(s/60)+' min ago';
+ const t=d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+ return d.toDateString()===n.toDateString()?t:d.toLocaleDateString([],{day:'numeric',month:'short'})+', '+t}
+function btn(icon,label,fn,on){const b=document.createElement('button');b.className='icon'+(on?' on':'');b.innerHTML=svg(icon);
+ b.setAttribute('aria-label',label);b.title=label;b.onclick=e=>{e.stopPropagation();run(fn)()};return b}
+function card(it){
+ const c=document.createElement('div');c.className='item';c.tabIndex=0;c.setAttribute('role','button');
+ if(it.kind==='text'){const p=document.createElement('pre');p.textContent=it.text.replace(/^\s*\n/,'').trimEnd();c.append(p)}
+ else if(it.kind==='image'){const m=document.createElement('img');m.loading='lazy';m.alt=it.name;m.src='/api/items/'+it.id+'/thumb?v='+it.size;
+  m.onerror=()=>m.replaceWith(fileRow(it));c.append(m)}
+ else c.append(fileRow(it));
+ const f=document.createElement('div');f.className='foot';const s=document.createElement('span');
+ s.textContent=(it.source==='pc'?'PC':it.source)+' · '+when(it.ts)+(it.kind==='text'?'':' · '+size(it.size));f.append(s);
+ f.append(btn('pin',it.pinned?'Unpin':'Pin',async()=>{await api('POST',`/api/items/${it.id}/pin`,{on:!it.pinned});it.pinned=!it.pinned;draw()},it.pinned));
+ if(N){if(it.kind!=='text')f.append(btn('down','Save to phone',()=>N.save(it.id,it.name,it.mime)))}
+ else{if(it.kind!=='text')f.append(btn('folder','Show in folder',()=>api('POST',`/api/items/${it.id}/reveal`)));
+  f.append(btn('phone','Send to phone',async()=>{const r=await api('POST',`/api/items/${it.id}/push`);toast(r.phones.length?'Sent to '+r.phones[0]:'Will send when your phone connects')}))}
+ f.append(btn('del','Delete',async()=>{await api('DELETE','/api/items/'+it.id);items=items.filter(x=>x!==it);draw()}));
+ c.append(f);
+ const copy=run(async()=>{
+  if(N){if(it.kind==='text'){const t=it.cut?(await api('GET','/api/items/'+it.id)).text:it.text;N.copyText(t);toast('Copied')}
+   else if(it.kind==='image'){toast('Copying…');N.copyImage(it.id,it.name,it.mime)}else N.save(it.id,it.name,it.mime)}
+  else{await api('POST',`/api/items/${it.id}/copy`);toast('Copied')}});
+ c.onclick=copy;c.onkeydown=e=>{if(e.key==='Enter'&&e.target===c)copy()};return c}
+function fileRow(it){const d=document.createElement('div');d.className='file';d.innerHTML=svg('file');const b=document.createElement('b');b.textContent=it.name;d.append(b);return d}
+function draw(){const l=$('#list');l.replaceChildren(...items.map(card));
+ if(!items.length){const e=document.createElement('div');e.className='empty';
+  e.textContent=query?'Nothing matches that search.':kind?'Nothing here yet.':'Copy something on your PC and it will show up here.';l.append(e)}}
+async function load(more){const no=++loadNo;
+ const p=new URLSearchParams({limit:60});if(query)p.set('q',query);if(kind)p.set('kind',kind);
+ if(more&&items.length)p.set('before',items[items.length-1].seq);
+ const r=await api('GET','/api/items?'+p);if(no!==loadNo)return;
+ items=more?items.concat(r.items):r.items;$('#more').hidden=r.items.length<60;draw()}
+// a new item arrives with its event, so it can be shown without asking for the list again
+function put(it){if(query||kind){reload();return}items=[it,...items.filter(x=>x.id!==it.id)];draw()}
+let rl;const reload=()=>{clearTimeout(rl);rl=setTimeout(run(()=>load()),120)};
+$('#more').onclick=run(()=>load(true));
+$('#search').oninput=e=>{query=e.target.value.trim();reload()};
+for(const [k,t] of [['','All'],['text','Text'],['image','Images'],['file','Files'],['pinned','Pinned']]){
+ const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',k===kind);
+ b.onclick=()=>{kind=k;for(const x of $('#chips').children)x.setAttribute('aria-pressed',x===b);reload()};$('#chips').append(b)}
+
+// ---- live state
+function conn(ok,text){$('#conn').classList.toggle('ok',ok);$('#conn span').textContent=text}
+window.onNative=e=>{ // called by the phone app
+ if(e.type==='state'){conn(e.ok,e.text);if(e.ok)reload()}
+ else if(e.type==='toast')toast(e.text);else if(e.type==='setup')setupBanner();else if(e.type==='item'&&e.item)put(e.item);else reload()};
+function phones(p){const w=$('#dlg').dataset.pair;if(p.length&&w)toast('Connected to '+p[0]);conn(p.length>0,p.length?'Connected to '+p.join(', '):'No phone connected');if(p.length&&$('#dlg').dataset.pair)$('#dlg').close()}
+if(!N){const es=new EventSource('/api/events');
+ es.onmessage=m=>{const e=JSON.parse(m.data);if(e.type==='hello'){phones(e.phones);reload()}else if(e.type==='phones')phones(e.phones);else if(e.type==='item')put(e.item);else if(e.type!=='ping'&&e.type!=='tunnel')reload()};
+ es.onerror=()=>conn(false,'CopyHop is not running')}
+
+// ---- actions
+function big(icon,label,fn,primary){const b=document.createElement('button');b.className='big'+(primary?' p':'');b.innerHTML=svg(icon);b.append(label);b.onclick=run(fn);$('#actions').append(b)}
+if(N){big('copy','Send clipboard',()=>N.sendClipboard(),true);big('file','Send files',()=>N.pickFiles())}
+else{big('file','Send files to phone',()=>$('#pick').click(),true);big('type','Send text',composer)}
+async function sendFiles(fs){for(const f of fs){toast('Sending '+f.name+'…');
+  const r=await fetch('/api/upload?name='+encodeURIComponent(f.name),{method:'POST',body:f});if(!r.ok)throw new Error(await r.text())}toast('Sent')}
+$('#pick').onchange=run(async e=>{const f=[...e.target.files];e.target.value='';await sendFiles(f)});
+if(!N){let depth=0;const has=e=>e.dataTransfer&&[...e.dataTransfer.types].includes('Files');
+ addEventListener('dragenter',e=>{if(has(e)){depth++;$('#drop').hidden=false}});
+ addEventListener('dragleave',e=>{if(has(e)&&--depth<=0){depth=0;$('#drop').hidden=true}});
+ addEventListener('dragover',e=>e.preventDefault());
+ addEventListener('drop',e=>{e.preventDefault();depth=0;$('#drop').hidden=true;run(()=>sendFiles([...e.dataTransfer.files]))()})}
+const dlg=$('#dlg');dlg.onclose=()=>{delete dlg.dataset.pair};dlg.onclick=e=>{if(e.target===dlg)dlg.close()};
+function show(html){dlg.innerHTML=html+'<button class="close">Done</button>';dlg.querySelector('.close').onclick=()=>dlg.close();if(!dlg.open)dlg.showModal()}
+function composer(){show('<h2>Send text</h2><p>It goes to your phone\'s clipboard and this one.</p><textarea aria-label="Text to send"></textarea>');
+ const c=dlg.querySelector('.close');c.textContent='Send';c.onclick=run(async()=>{await api('POST','/api/text',{text:dlg.querySelector('textarea').value});dlg.close();toast('Sent')});dlg.querySelector('textarea').focus()}
+const pairDlg=run(async()=>{const p=await api('GET','/api/pair'),s=await api('GET','/api/status');
+ show(p.address?`<h2>${s.paired_once?'Pair a phone':'Connect your phone'}</h2><p>Scan this with your phone's camera. It installs the app and connects. Both need to be on the same Wi-Fi for this step.</p><img id="qr" alt="Pairing QR code" src="/api/pair.png?${Date.now()}"><p>Only scan this with your own phone. The code gives access to your clipboard history.</p>`
+ :'<h2>Connect to Wi-Fi first</h2><p>This PC has no network connection. Connect it to the same Wi-Fi as your phone, then try again.</p>');
+ if(p.address)internetRow(s);dlg.dataset.pair=1});
+const stateText=s=>!s.internet_on?'Off. Works on the same Wi-Fi only.':s.internet_state==='ready'?'Ready. Your phone can connect from anywhere.':s.internet_state==='starting'?'Starting. This can take a minute.':s.internet_state==='off'?'Starting…':s.internet_state.startsWith('downloading')?s.internet_state.replace('d','D')+' (54 MB, once)':s.internet_state;
+let watch;function internetRow(s){const i=document.createElement('input');i.type='checkbox';i.checked=s.internet_on;i.setAttribute('aria-label','Also work away from home');
+ const r=row('Also work away from home',stateText(s),i),note=r.querySelector('small');
+ const poll=async()=>{clearTimeout(watch);if(!r.isConnected||!dlg.open)return;try{const n=await api('GET','/api/status');note.textContent=stateText(n);i.checked=n.internet_on;if(n.internet_on&&n.internet_state!=='ready')watch=setTimeout(poll,1000)}catch{}};
+ i.onchange=run(async()=>{await api('POST','/api/internet',{on:i.checked});note.textContent=i.checked?'Starting…':'Off. Works on the same Wi-Fi only.';watch=setTimeout(poll,600)});
+ const w=document.createElement('p');w.className='fine';w.textContent='Free, with no account. It goes through Cloudflare, encrypted between your PC and phone, so Cloudflare can\'t read it.';r.after(w);if(s.internet_on)poll()}
+function usbDlg(){show(`<h2>Turn on the extras</h2><p>Connect the phone by USB once. After that, what you copy on the phone sends itself, and you can use the phone from this PC without a cable.</p>
+ <ol><li>On the phone, open <b>Settings → About phone</b> and tap <b>Build number</b> 7 times.</li><li>Open <b>Developer options</b> and turn on <b>USB debugging</b>. Leave it on.</li><li>Plug the phone into this PC. If it asks, tap <b>Allow</b>.</li></ol><p id="msg" role="status"></p>`);
+ const c=dlg.querySelector('.close'),m=$('#msg');c.textContent='Continue';c.classList.add('go');
+ c.onclick=async()=>{c.disabled=true;m.className='';m.textContent='Setting up. Keep the phone unlocked…';
+  try{const r=await api('POST','/api/usb');m.textContent='On your phone, tap Connect, then allow log access if it asks. You can unplug it now.'+(r.missing.length?' Your phone didn\'t allow: '+r.missing.join(', ')+'.':'');c.textContent='Done';c.onclick=()=>dlg.close()}
+  catch(x){m.className='danger';m.textContent=x.message}c.disabled=false}}
+function row(title,sub,right){const r=document.createElement('div');r.className='row';const d=document.createElement('div');d.textContent=title;
+ const s=document.createElement('small');s.textContent=sub;d.append(s);r.append(d,right);dlg.insertBefore(r,dlg.querySelector('.close'));return r}
+function doBtn(t,fn){const b=document.createElement('button');b.className='do';b.textContent=t;b.onclick=run(fn);return b}
+$('#gear').onclick=run(async()=>{
+ if(N)return phoneSettings();
+ const s=await api('GET','/api/status');show('<h2>Settings</h2>');
+ row('Phone',s.phones.length?'Connected: '+s.phones.join(', '):'Scan a QR code to connect',doBtn('Pair',pairDlg));
+ internetRow(s);
+ const c=doBtn('Clear',async()=>{if(c.dataset.sure){await api('POST','/api/clear');dlg.close();reload();toast('History cleared')}else{c.dataset.sure=1;c.textContent='Tap again'}});
+ row('Use the phone from this PC',s.usb_done?'See its screen, tap and type, from anywhere':'Needs a one-time setup with a USB cable',doBtn(s.usb_done?'Open':'Set up',async()=>{if(!s.usb_done)return usbDlg();dlg.close();toast('Connecting to your phone…');try{await api('POST','/api/control')}catch(x){if(x.message==='usb')usbDlg();else throw x}}));
+ if(s.usb_done)row('USB extras','Run this again if you reset the phone or change phones',doBtn('Set up',usbDlg));
+ const u=document.createElement('input');u.type='checkbox';u.checked=s.startup;u.setAttribute('aria-label','Start with Windows');u.onchange=run(()=>api('POST','/api/startup',{on:u.checked}));row('Start with Windows',s.hotkey?'Open it any time with '+s.hotkey_name:'Runs quietly in the tray',u);
+ row('History',`${s.count} items, ${size(s.bytes)} stored. Clearing keeps pinned items and files in Downloads.`,c)});
+function phoneSettings(){const s=JSON.parse(N.settings());show('<h2>Settings</h2>');
+ for(const p of s.setup){let r;if(p.ok){r=document.createElement('span');r.className='done';r.textContent='On'}else r=doBtn('Allow',()=>N.fix(p.id));row(p.title,p.why,r)}
+ for(const o of s.options){const c=document.createElement('input');c.type='checkbox';c.checked=o.on;c.setAttribute('aria-label',o.title);c.onchange=()=>N.set(o.id,c.checked);row(o.title,o.why,c)}
+ row(s.pc||'Not paired',s.pc?'Paired PC':'Scan the QR code shown on your PC',s.pc?doBtn('Unpair',()=>{N.unpair();dlg.close()}):document.createElement('span'))}
+function setupBanner(){if(!N)return;const s=JSON.parse(N.settings()),left=s.setup.filter(p=>!p.ok).length,b=$('#banner');
+ b.hidden=!!s.pc&&!left;b.textContent=!s.pc?'Not paired yet. On your PC, open CopyHop, choose Pair, and scan the code with your camera.':`Finish setup: ${left} permission${left>1?'s':''} left`;
+ b.onclick=()=>s.pc&&phoneSettings();if(dlg.open&&dlg.querySelector('.row'))phoneSettings();
+ conn(s.connected,s.connected?'Connected to '+s.pc+(s.far?' over the internet':''):s.pc?'Looking for '+s.pc+'…':'Not paired')}
+if(N){setupBanner();run(()=>load())()}else run(async()=>{const h=location.hash;if(h)history.replaceState(0,'','/');if(h==='#usb')usbDlg();else if(h==='#pair'||!(await api('GET','/api/status')).paired_once)pairDlg()})()
+setInterval(()=>{if(!document.hidden&&!dlg.open&&scrollY<50)draw()},60000);
+</script></body></html>

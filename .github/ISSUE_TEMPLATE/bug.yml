@@ -1,0 +1,14 @@
+name: Something isn't working
+description: Tell me what happened
+labels: [bug]
+body:
+  - type: textarea
+    attributes: {label: What happened, and what did you expect?}
+    validations: {required: true}
+  - type: input
+    attributes: {label: Phone model and Android version, placeholder: "Redmi Note 12, Android 14"}
+    validations: {required: true}
+  - type: input
+    attributes: {label: Windows and CopyHop version, placeholder: "Windows 11, CopyHop 1.0.0"}
+  - type: textarea
+    attributes: {label: Log (optional), description: "%LOCALAPPDATA%\\CopyHop\\copyhop.log. It doesn't contain what you copied.", render: text}

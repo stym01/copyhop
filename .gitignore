@@ -1,0 +1,14 @@
+# private: pairing key, clipboard history, app signing key
+/data/
+android/signing.*
+# rebuilt or downloaded
+/.venv/
+/sdk/
+/build/
+/dist/
+android/out/
+*.apk
+*.part
+__pycache__/
+
+/shots/
