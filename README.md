@@ -62,7 +62,7 @@ Open it any time with **Ctrl+Alt+V** or from the tray icon.
 
 <details><summary><b>Send a file or photo from phone to PC</b></summary>
 
-Open the photo or file, tap **Share**, then **Send to PC**. It lands in `Downloads\CopyHop` and on the PC clipboard, so you can paste it straight away. Several at once works too.
+Open the photo or file, tap **Share**, then **CopyHop – Send to PC**. If you don't see it, scroll the list. To keep it at the top, hold its icon and choose **Pin**. It lands in `Downloads\CopyHop` and on the PC clipboard, so you can paste it straight away. Several at once works too.
 </details>
 <details><summary><b>Send a file from PC to phone</b></summary>
 
