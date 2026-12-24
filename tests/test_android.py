@@ -57,6 +57,9 @@ newest = lambda **k: next((i for i in map(dict, srv.db.list(limit=20)) if all(i[
 def pad():
     """Open an empty text field in another app."""
     sh("am force-stop test.pad"); sh("am start -W -n test.pad/.Pad"); wait(lambda: "test.pad" in sh("dumpsys window | grep mCurrentFocus"), 15); time.sleep(2)
+def shows(t, secs=20):
+    """Old Android versions report the page to the test tool late, so look more than once."""
+    return wait(lambda: any(t in x for x, *_ in screen()), secs)
 def typed(): return next((t for t, _, _, a in screen() if a["package"] == "test.pad" and "EditText" in a["class"]), None)
 def allow_logs(t):
     if sdk >= 33: tap("allow one-time access", t)
@@ -74,7 +77,7 @@ try:
     if sdk >= 33: ok("offers the Quick Settings button", tap("do not add tile|don.t add.*", 10))
     allow_logs(5); ok("setup ends in the app, not in system settings", wait(lambda: PKG in sh("dumpsys window | grep mCurrentFocus"), 10))
     sh(f"am start {PKG}/.MainActivity"); time.sleep(2); allow_logs(5)
-    srv.on_pc_copy(("text", "HelloFromPC42")); time.sleep(4); shot("3-list"); ok("PC copy shows in the app", any("HelloFromPC42" in t for t, *_ in screen()))
+    srv.on_pc_copy(("text", "HelloFromPC42")); time.sleep(4); shot("3-list"); ok("PC copy shows in the app", shows("HelloFromPC42"))
     pad(); sh("input keyevent 279"); time.sleep(2); ok("PC copy can be pasted in another app", typed() == "HelloFromPC42")
     if sdk >= 31:
         pad(); sh("input text phonecopy77"); time.sleep(1); ok("(test types in the other app)", typed() == "phonecopy77")
@@ -88,13 +91,13 @@ try:
     ok("sent file lands in Download/CopyHop, intact", wait(lambda: "file contents 99" in sh("cat '/sdcard/Download/CopyHop/hello file.txt' 2>/dev/null"), 25))
     time.sleep(3); sh("input keyevent 120"); got = wait(files, 45); ok("phone screenshot reaches the PC, as a readable picture", got and Image.open(got[0]).size[0] > 100)
     # tidy sample content, for the pictures in the guide as well
-    import demo_content; [srv.db.delete(r["id"]) for r in srv.db.list(limit=200)]; demo_content.fill(srv, tmp); time.sleep(3)
-    sh("settings put system screen_off_timeout 600000"); sh(f"am start {PKG}/.MainActivity"); time.sleep(6); shot("4-history"); ok("history shows", any("Meeting moved" in t for t, *_ in screen()))
+    import demo_content; [srv.db.delete(r["id"]) for r in srv.db.list(limit=200)]; demo_content.fill(srv, tmp); srv.publish({"type": "changed"}); time.sleep(3)
+    sh("settings put system screen_off_timeout 600000"); sh(f"am start {PKG}/.MainActivity"); time.sleep(6); shot("4-history"); ok("history shows", shows("Meeting moved"))
     sh("cmd statusbar expand-notifications"); time.sleep(3); shot("5-notification"); sh("cmd statusbar collapse"); time.sleep(1)
     sh(f"ime enable {PKG}/.ClipKeys"); pad(); sh(f"ime set {PKG}/.ClipKeys"); time.sleep(5); shot("6-keyboard"); first_key_row()
     ok("tapping a clipboard keyboard entry types it", wait(lambda: (typed() or "").startswith("Meeting moved"), 12)); shot("7-typed"); time.sleep(1)
     ok("the normal keyboard comes back", PKG not in sh("settings get secure default_input_method"))
-    sh(f"am start {PKG}/.MainActivity"); time.sleep(3); tap("settings", 8); time.sleep(2); shot("8-settings"); ok("settings open", any("Send my screenshots" in t for t, *_ in screen()))
+    sh(f"am start {PKG}/.MainActivity"); time.sleep(3); tap("settings", 8); time.sleep(2); shot("8-settings"); ok("settings open", shows("Send my screenshots"))
     sh(f"am force-stop {PKG}"); wait(lambda: not srv.phones, 60); srv.db.add_text("while away", "pc"); sh(f"am start {PKG}/.MainActivity"); ok("reconnects after being closed", wait(lambda: srv.phones, 30))
     ok("no crash", PKG not in "".join(re.findall(r"FATAL EXCEPTION.*(?:\n.*){3}", sh("logcat -d -s AndroidRuntime:E"))))
 except Exception: traceback.print_exc(); bad.append("error"); shot("error")
