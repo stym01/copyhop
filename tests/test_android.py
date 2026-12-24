@@ -62,7 +62,11 @@ def shows(t, secs=20):
     return wait(lambda: any(t in x for x, *_ in screen()), secs)
 def typed(): return next((t for t, _, _, a in screen() if a["package"] == "test.pad" and "EditText" in a["class"]), None)
 def allow_logs(t):
-    if sdk >= 33: tap("allow one-time access", t)
+    if sdk < 33: return
+    end = time.time() + t
+    while time.time() < end:
+        if any(re.search("access all device logs", x, re.I) for x, *_ in screen()): shot("b-log-access"); return tap("allow one-time access", 5)
+        time.sleep(1)
 size = list(map(int, re.findall(r"\d+", sh("wm size").splitlines()[-1]))); dpi = int(re.findall(r"\d+", sh("wm density").splitlines()[-1])[0])
 def first_key_row(): sh(f"input tap {size[0] // 2} {size[1] - int((232 + 36) * dpi / 160)}")  # the test tool can't see inside keyboards
 def files(): d = tmp / "received/Screenshots"; return [p for p in d.glob("*") if p.suffix != ".part"] if d.exists() else []
@@ -75,14 +79,19 @@ try:
     sh(f"am start -W -a android.intent.action.VIEW -d 'copyhop://pair?{q}'"); time.sleep(4); shot("1-pair")
     ok("asks before connecting", tap("connect")); ok("connects to the PC", wait(lambda: srv.phones)); time.sleep(4); shot("2-after-pairing")
     if sdk >= 33: ok("offers the Quick Settings button", tap("do not add tile|don.t add.*", 10))
-    allow_logs(5); ok("setup ends in the app, not in system settings", wait(lambda: PKG in sh("dumpsys window | grep mCurrentFocus"), 10))
-    sh(f"am start {PKG}/.MainActivity"); time.sleep(2); allow_logs(5)
+    allow_logs(12); ok("setup ends in the app, not in system settings", wait(lambda: PKG in sh("dumpsys window | grep mCurrentFocus"), 10))
+    for _ in range(3):  # as a person would: come back to the app, and answer if it asks
+        sh("input keyevent 3"); time.sleep(2); sh(f"am start {PKG}/.MainActivity"); allow_logs(8)
+        if "logcat" in sh("ps -A -o NAME | grep logcat"): break
     srv.on_pc_copy(("text", "HelloFromPC42")); time.sleep(4); shot("3-list"); ok("PC copy shows in the app", shows("HelloFromPC42"))
     pad(); sh("input keyevent 279"); time.sleep(2); ok("PC copy can be pasted in another app", typed() == "HelloFromPC42")
     if sdk >= 31:
         pad(); sh("input text phonecopy77"); time.sleep(1); ok("(test types in the other app)", typed() == "phonecopy77")
         sh("input keycombination 113 29"); time.sleep(1); sh("input keyevent 278"); ok("copy in another app reaches the PC by itself", wait(lambda: "phonecopy77" in clip.log, 20))
         ok("the other app keeps its place", "test.pad" in sh("dumpsys window | grep mCurrentFocus"))
+    sh("am force-stop test.pad"); sh("am start -W -n test.pad/.Pad --ez share true"); time.sleep(5); shot("9-share-menu")
+    ok("CopyHop is in Android's share menu", tap("send to pc", 15))
+    photo = wait(lambda: list((tmp / "received").glob("Mountains*.png")), 25); ok("a photo shared from there reaches the PC", photo and Image.open(photo[0]).size == (1280, 720))
     sh(f"am start -n {PKG}/.SendActivity -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT sharedtext88")
     ok("shared text reaches the PC", wait(lambda: "sharedtext88" in clip.log, 20))
     im = Image.new("RGB", (900, 600), "#0f766e"); b = io.BytesIO(); im.save(b, "PNG"); srv.on_pc_copy(("image", b.getvalue(), "d1"))
@@ -92,8 +101,11 @@ try:
     time.sleep(3); sh("input keyevent 120"); got = wait(files, 45); ok("phone screenshot reaches the PC, as a readable picture", got and Image.open(got[0]).size[0] > 100)
     # tidy sample content, for the pictures in the guide as well
     import demo_content; [srv.db.delete(r["id"]) for r in srv.db.list(limit=200)]; demo_content.fill(srv, tmp); srv.publish({"type": "changed"}); time.sleep(3)
-    sh("settings put system screen_off_timeout 600000"); sh(f"am start {PKG}/.MainActivity"); time.sleep(6); shot("4-history"); ok("history shows", shows("Meeting moved"))
+    sh("settings put system screen_off_timeout 600000"); sh(f"am start {PKG}/.MainActivity"); t = time.time(); ok("history shows", shows("Meeting moved")); print(f"     (after {time.time() - t:.0f} s)"); time.sleep(6); shot("4-history")
     sh("cmd statusbar expand-notifications"); time.sleep(3); shot("5-notification"); sh("cmd statusbar collapse"); time.sleep(1)
+    pad(); sh("input text 'Dinner%sat%s8,%sTable%s4'"); time.sleep(1); x, y = next((int(re.findall(r"\d+", a["bounds"])[0]) + 150, int(re.findall(r"\d+", a["bounds"])[1]) + 95) for *_, a in screen() if "EditText" in a["class"])
+    sh(f"input swipe {x} {y} {x} {y} 900"); time.sleep(2); tap("select all", 4); time.sleep(1); shot("a-copy-menu"); ok("choosing Copy in another app sends it", tap("copy", 6) and (sdk < 31 or wait(lambda: "Dinner at 8, Table 4" in clip.log, 20))); time.sleep(1)
+    srv.db.delete(newest(kind="text")["id"]) if (newest(kind="text") or {}).get("text", "").startswith("Dinner") else None
     sh(f"ime enable {PKG}/.ClipKeys"); pad(); sh(f"ime set {PKG}/.ClipKeys"); time.sleep(5); shot("6-keyboard"); first_key_row()
     ok("tapping a clipboard keyboard entry types it", wait(lambda: (typed() or "").startswith("Meeting moved"), 12)); shot("7-typed"); time.sleep(1)
     ok("the normal keyboard comes back", PKG not in sh("settings get secure default_input_method"))

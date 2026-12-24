@@ -280,7 +280,7 @@ public class MainActivity extends Activity {
                 o.put(option("images", "Save PC screenshots", "Images copied on the PC go to your gallery"));
                 o.put(option("shots", "Send my screenshots", "New screenshots go to your PC"));
                 if (LinkService.autoAllowed(c)) o.put(option("auto", "Send copies automatically",
-                        LinkService.autoClip ? "Running" : "Starts when you open the app. Allow log access if asked."));
+                        LinkService.autoClip ? "Running" : LinkService.autoRefused ? "Not allowed. Turn this off and on to ask again." : "Starting. Allow log access if asked."));
                 if (Dial.available(c)) o.put(option("control", "Let my PC control this phone", "Shows this screen on your paired PC. Works from anywhere."));
                 return new JSONObject().put("pc", Conf.paired(c) ? Conf.pc(c) : "").put("connected", LinkService.host != null).put("far", Far.is(LinkService.host))
                         .put("setup", setup()).put("options", o).toString();

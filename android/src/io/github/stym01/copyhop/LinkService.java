@@ -57,6 +57,8 @@ public class LinkService extends Service {
     static volatile String host;       // where the PC is, or null while disconnected
     static volatile String lastText;   // last text that crossed the bridge, so it never bounces back
     static volatile boolean autoClip;  // is the automatic clipboard reader running
+    static volatile boolean autoRefused; // the user said no to log access, so don't ask on every visit
+    private volatile boolean asking;
     static volatile LinkService me;
 
     private final Handler ui = new Handler(Looper.getMainLooper());
@@ -476,10 +478,18 @@ public class LinkService extends Service {
      * then take focus for an instant to read. Call while our app is on screen: Android 13+ asks for log access then.
      */
     synchronized void startAuto() {
-        if (autoClip || !autoAllowed(this) || !Conf.on(this, "auto")) return;
-        autoClip = true;
-        getSystemService(ClipboardManager.class).addPrimaryClipChangedListener(changed);
+        if (autoClip || asking || autoRefused || !autoAllowed(this) || !Conf.on(this, "auto")) return;
+        asking = true;
         new Thread(() -> {
+            // Android 13+ asks the user here. It can also refuse by itself, without showing anything.
+            long t = System.currentTimeMillis();
+            boolean ok = logsReadable();
+            autoRefused = !ok && System.currentTimeMillis() - t > 1500;
+            autoClip = ok && alive;
+            asking = false;
+            MainActivity.event("{\"type\":\"setup\"}");
+            if (!autoClip) return;
+            ui.post(() -> getSystemService(ClipboardManager.class).addPrimaryClipChangedListener(changed));
             try {
                 Process p = logcat = Runtime.getRuntime().exec(new String[]{"logcat", "-T", "1", "-v", "raw", "ClipboardService:E", "*:S"});
                 BufferedReader r = new BufferedReader(new InputStreamReader(p.getInputStream()));
@@ -494,7 +504,23 @@ public class LinkService extends Service {
         }, "auto-clip").start();
     }
 
-    synchronized void stopAuto() { if (logcat != null) logcat.destroy(); }
+    synchronized void stopAuto() { autoRefused = false; if (logcat != null) logcat.destroy(); }
+
+    /** Without permission, logcat still runs but shows only our own lines. */
+    private boolean logsReadable() {
+        String me = String.valueOf(android.os.Process.myPid());
+        Process p = null;
+        try {
+            p = Runtime.getRuntime().exec(new String[]{"logcat", "-d", "-t", "400", "-v", "process"});
+            BufferedReader r = new BufferedReader(new InputStreamReader(p.getInputStream()));
+            for (String l; (l = r.readLine()) != null; ) { // such as "I( 1692) text"
+                int a = l.indexOf('('), b = l.indexOf(')');
+                if (a == 1 && b > a && !l.substring(a + 1, b).trim().equals(me)) return true;
+            }
+        } catch (IOException e) { Log.w(TAG, "log access", e); }
+        finally { if (p != null) p.destroy(); }
+        return false;
+    }
 
     private final ClipboardManager.OnPrimaryClipChangedListener changed = () -> { };
     private boolean peeking;

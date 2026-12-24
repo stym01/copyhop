@@ -18,6 +18,8 @@ Shared clipboard, screenshots and files between Windows and Android, at home or 
 
 ## Set up in 2 steps
 
+<img src="docs/setup.png" alt="Setup: open CopyHop on the PC, scan the code with the phone, tap Connect, done">
+
 1. **Install it on your PC.** Download [CopyHop-Setup.exe](https://github.com/stym01/copyhop/releases/latest/download/CopyHop-Setup.exe) and open it.
 2. **Scan the code it shows** with your phone's camera. The page that opens installs the phone app and connects it.
 
@@ -45,7 +47,16 @@ Needs Windows 10 (version 1809) or 11, and Android 10 or newer.
 
 Open it any time with **Ctrl+Alt+V** or from the tray icon.
 
-## How to…
+## How to use it
+
+<img src="docs/use-pc.png" alt="The PC window with arrows to: send files, search, copy again, settings, keep an entry, send it to the phone">
+
+<img src="docs/use-phone.png" alt="The phone app: send your clipboard, type from your history with the clipboard keyboard, choose what syncs">
+
+<details><summary><b>See the two optional extras: away from home, and phone control</b></summary>
+<img src="docs/extras.png" alt="Where to turn on working away from home and using the phone from the PC">
+</details>
+
 
 <details><summary><b>Send a file or photo from phone to PC</b></summary>
 
