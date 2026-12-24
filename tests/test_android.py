@@ -72,6 +72,9 @@ def first_key_row(): sh(f"input tap {size[0] // 2} {size[1] - int((232 + 36) * d
 def files(): d = tmp / "received/Screenshots"; return [p for p in d.glob("*") if p.suffix != ".part"] if d.exists() else []
 cfg.d["name"] = "My PC"
 try:
+    sh("settings put global hide_error_dialogs 1; settings put secure show_first_crash_dialog_dev_option 0")  # other apps crash on slow emulators
+    for _ in range(3):
+        if not tap("close app|wait", 3): break
     def wifi(): return "VALIDATED" in "".join(l for l in sh("dumpsys connectivity").splitlines() if "WIFI" in l and "NetworkAgentInfo" in l) or "wlan0" in sh("ip route get 10.0.2.2")
     for n in range(4):  # some emulators start on pretend mobile data only
         if wait(wifi, 25): break
@@ -113,6 +116,9 @@ try:
     srv.db.delete(newest(kind="text")["id"]) if (newest(kind="text") or {}).get("text", "").startswith("Dinner") else None
     sh(f"ime enable {PKG}/.ClipKeys"); pad(); sh(f"ime set {PKG}/.ClipKeys"); time.sleep(5); shot("6-keyboard"); first_key_row()
     ok("tapping a clipboard keyboard entry types it", wait(lambda: (typed() or "").startswith("Meeting moved"), 12)); shot("7-typed"); time.sleep(1)
+    good = 0
+    for _ in range(4): pad(); sh(f"ime set {PKG}/.ClipKeys"); time.sleep(3); first_key_row(); good += bool(wait(lambda: (typed() or "").startswith("Meeting moved"), 8))
+    ok(f"it does so every time ({good} of 4 more)", good == 4)
     ok("the normal keyboard comes back", PKG not in sh("settings get secure default_input_method"))
     sh(f"am start {PKG}/.MainActivity"); time.sleep(3); tap("settings", 8); time.sleep(2); shot("8-settings"); ok("settings open", shows("Send my screenshots"))
     sh(f"am force-stop {PKG}"); wait(lambda: not srv.phones, 60); srv.db.add_text("while away", "pc"); sh(f"am start {PKG}/.MainActivity"); ok("reconnects after being closed", wait(lambda: srv.phones, 30))

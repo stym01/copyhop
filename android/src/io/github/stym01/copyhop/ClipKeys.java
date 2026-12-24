@@ -173,7 +173,10 @@ public class ClipKeys extends InputMethodService {
     private void type(InputConnection c, String s) {
         if (c == null) return;
         c.commitText(s, 1);
-        back();
+        // Sending text doesn't wait for the app, and switching keyboards cuts the connection. Asking a
+        // question does wait, so once it is answered the text has arrived.
+        c.getTextBeforeCursor(1, 0);
+        ui.postDelayed(this::back, 80);
     }
 
     private void back() {
