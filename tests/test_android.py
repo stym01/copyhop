@@ -72,6 +72,11 @@ def first_key_row(): sh(f"input tap {size[0] // 2} {size[1] - int((232 + 36) * d
 def files(): d = tmp / "received/Screenshots"; return [p for p in d.glob("*") if p.suffix != ".part"] if d.exists() else []
 cfg.d["name"] = "My PC"
 try:
+    def wifi(): return "VALIDATED" in "".join(l for l in sh("dumpsys connectivity").splitlines() if "WIFI" in l and "NetworkAgentInfo" in l) or "wlan0" in sh("ip route get 10.0.2.2")
+    for n in range(4):  # some emulators start on pretend mobile data only
+        if wait(wifi, 25): break
+        print("     (waiting for the emulator's Wi-Fi)"); sh("svc wifi disable"); time.sleep(3); sh("svc wifi enable")
+    ok("(emulator has Wi-Fi)", wifi())
     adb("install", "-r", str(root / "build/pad/pad.apk")); adb("install", "-r", "-g", str(root / "CopyHop.apk"))
     sh(f"settings put global device_name 'Pixel 8'; dumpsys deviceidle whitelist +{PKG}; pm grant {PKG} android.permission.READ_LOGS; pm grant {PKG} android.permission.WRITE_SECURE_SETTINGS")
     sh(f"appops set {PKG} SYSTEM_ALERT_WINDOW allow"); sh("logcat -c")
@@ -104,7 +109,7 @@ try:
     sh("settings put system screen_off_timeout 600000"); sh(f"am start {PKG}/.MainActivity"); t = time.time(); ok("history shows", shows("Meeting moved")); print(f"     (after {time.time() - t:.0f} s)"); time.sleep(6); shot("4-history")
     sh("cmd statusbar expand-notifications"); time.sleep(3); shot("5-notification"); sh("cmd statusbar collapse"); time.sleep(1)
     pad(); sh("input text 'Dinner%sat%s8,%sTable%s4'"); time.sleep(1); x, y = next((int(re.findall(r"\d+", a["bounds"])[0]) + 150, int(re.findall(r"\d+", a["bounds"])[1]) + 95) for *_, a in screen() if "EditText" in a["class"])
-    sh(f"input swipe {x} {y} {x} {y} 900"); time.sleep(2); tap("select all", 4); time.sleep(1); shot("a-copy-menu"); ok("choosing Copy in another app sends it", tap("copy", 6) and (sdk < 31 or wait(lambda: "Dinner at 8, Table 4" in clip.log, 20))); time.sleep(1)
+    sh(f"input swipe {x} {y} {x} {y} 900"); time.sleep(2); shot("a-copy-menu"); sh("input keyevent 278"); ok("selecting a word and copying it sends it", wait(lambda: "Dinner" in clip.log, 20)); time.sleep(1)
     srv.db.delete(newest(kind="text")["id"]) if (newest(kind="text") or {}).get("text", "").startswith("Dinner") else None
     sh(f"ime enable {PKG}/.ClipKeys"); pad(); sh(f"ime set {PKG}/.ClipKeys"); time.sleep(5); shot("6-keyboard"); first_key_row()
     ok("tapping a clipboard keyboard entry types it", wait(lambda: (typed() or "").startswith("Meeting moved"), 12)); shot("7-typed"); time.sleep(1)

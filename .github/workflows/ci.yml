@@ -22,7 +22,7 @@ jobs:
   android:
     name: Phone app on Android API ${{ matrix.api }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix: {api: [29, 33, 35]}
@@ -49,6 +49,7 @@ jobs:
           profile: pixel_5
           disable-animations: true
           disk-size: 4096M
+          ram-size: 4096M
           emulator-boot-timeout: 300
           script: python tests/test_android.py shots
       - uses: actions/upload-artifact@v5

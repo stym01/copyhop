@@ -12,6 +12,8 @@ Shared clipboard, screenshots and files between Windows and Android, at home or 
 
 [![Release](https://img.shields.io/github/v/release/stym01/copyhop?color=0f766e)](https://github.com/stym01/copyhop/releases) [![Tests](https://github.com/stym01/copyhop/actions/workflows/ci.yml/badge.svg)](https://github.com/stym01/copyhop/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-0f766e)](LICENSE)
 
+**[Website](https://copyhop.vercel.app)** · **[USB guide](https://copyhop.vercel.app/usb-setup.html)** · **[Report a problem](https://github.com/stym01/copyhop/issues)**
+
 <img src="docs/preview.png" width="820" alt="CopyHop on Windows and on an Android phone showing the same clipboard history">
 
 </div>
@@ -51,7 +53,7 @@ Open it any time with **Ctrl+Alt+V** or from the tray icon.
 
 <img src="docs/use-pc.png" alt="The PC window with arrows to: send files, search, copy again, settings, keep an entry, send it to the phone">
 
-<img src="docs/use-phone.png" alt="The phone app: send your clipboard, type from your history with the clipboard keyboard, choose what syncs">
+<img src="docs/use-phone.png" alt="On the phone: copy as usual, share anything with CopyHop, use the app, or type from your history">
 
 <details><summary><b>See the two optional extras: away from home, and phone control</b></summary>
 <img src="docs/extras.png" alt="Where to turn on working away from home and using the phone from the PC">
@@ -74,14 +76,30 @@ On the PC, open CopyHop → gear → turn on **Also work away from home**. The f
 
 In the phone app, open the gear and allow **Clipboard keyboard**. While typing anywhere, tap the keyboard switch icon and choose **CopyHop clipboard**. Tap an entry to type it, and your normal keyboard comes back.
 </details>
-<details id="optional-usb-extras"><summary><b>Turn on the USB extras (optional, once)</b></summary>
 
-Android only lets an app notice copies in the background, or be controlled from a PC, after a one-time setup by cable.
+## Optional: USB extras
 
-On the PC, open CopyHop → gear → **Use the phone from this PC** → **Set up**, and follow the three steps shown. After that you don't need the cable.
+**You don't need this to get started.** It adds two things: phone copies that send themselves, and using your phone from your PC.
 
-After restarting the phone, open CopyHop once and allow log access if asked. To use phone control again after a restart, press **Open** once while the phone is on Wi-Fi.
-</details>
+| What you do | USB setup needed? |
+|---|---|
+| Copy on the PC, paste on the phone | No |
+| Phone: **Share** → **Send to PC**, for photos, files and text | No |
+| Phone screenshots appearing on the PC | No |
+| Copy on the phone, then one tap on **Send clipboard** | No |
+| Copy on the phone and it's already on the PC, **with no tap** | **Yes, once** |
+| See and use the phone from the PC | **Yes, once** |
+
+<img src="docs/usb.png" alt="USB setup in pictures: click Set up on the PC, press Continue, then allow access on the phone">
+
+1. **Unlock Developer options.** On the phone: Settings → About phone → tap **Build number** 7 times.
+2. **Turn on USB debugging.** Search for it in Settings. Leave it on.
+3. **Plug the phone into the PC.** In CopyHop on the PC: gear → **Use the phone from this PC** → **Set up** → **Continue**.
+4. **Answer on the phone.** Tap **Allow**, **Connect**, then **Allow one-time access**. Unplug the cable.
+
+After restarting the phone, open CopyHop once and allow log access again. To use phone control after a restart, press **Open** once while the phone is on Wi-Fi.
+
+**Xiaomi, Redmi, POCO:** also turn on **Install via USB** and **USB debugging (Security settings)**, then restart the phone. **realme, OPPO, OnePlus:** if a permission is refused, turn on **Disable permission monitoring**. More help is in the [full USB guide](https://copyhop.vercel.app/usb-setup.html).
 
 ## How it compares
 

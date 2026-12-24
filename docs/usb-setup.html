@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Copy on Android, paste on Windows with no taps: USB setup | CopyHop</title>
+<meta name="description" content="A one-time USB setup that lets Android copies reach your PC by themselves, and lets you use your phone from your PC. Step by step, with help for Samsung, Xiaomi, realme and OPPO.">
+<link rel="canonical" href="https://copyhop.vercel.app/usb-setup.html"><link rel="icon" href="icon.png"><link rel="stylesheet" href="style.css">
+<meta property="og:type" content="article"><meta property="og:title" content="Copy on your phone, paste on your PC, with no taps"><meta property="og:image" content="https://copyhop.vercel.app/social.png"><meta name="twitter:card" content="summary_large_image">
+</head><body><header><img src="icon.png" alt="" width="34" height="34"><a href="./">CopyHop</a><nav><a href="./">Home</a><a href="https://github.com/stym01/copyhop">GitHub</a></nav></header><main>
+<h1>Copy on your phone, paste on your PC, with no taps</h1>
+<p class="lead">A one-time setup with a USB cable. It takes a few minutes, and you don't need the cable afterwards.</p>
+<h2>Do you need it?</h2><p>Probably not to get started. Almost everything works as soon as you've scanned the code.</p>
+<div class="scroll"><table><thead><tr><th>What you do</th><th>USB setup needed?</th></tr></thead><tbody>
+<tr><td>Copy on the PC, paste on the phone</td><td>No</td></tr>
+<tr><td>On the phone, <strong>Share</strong>, then <strong>Send to PC</strong>, for photos, files and text</td><td>No</td></tr>
+<tr><td>Phone screenshots appearing on the PC</td><td>No</td></tr>
+<tr><td>Copy on the phone, then one tap on <strong>Send clipboard</strong></td><td>No</td></tr>
+<tr><td>Copy on the phone and it's already on the PC, <strong>with no tap</strong></td><td><strong>Yes, once</strong></td></tr>
+<tr><td>See and use the phone from the PC</td><td><strong>Yes, once</strong></td></tr></tbody></table></div>
+<h2>How to do it</h2>
+<ol class="steps">
+<li><h3>Unlock Developer options</h3><p>On the phone, open Settings, then About phone. Tap <strong>Build number</strong> 7 times. On some phones it's under Software information or Version.</p></li>
+<li><h3>Turn on USB debugging</h3><p>Go back to Settings and search for <strong>USB debugging</strong>. Turn it on and leave it on.</p></li>
+<li><h3>Plug in and continue</h3><p>Connect the phone to the PC. In CopyHop on the PC, click the gear, then <strong>Set up</strong> next to Use the phone from this PC, then <strong>Continue</strong>.</p></li>
+<li><h3>Answer on the phone</h3><p>Tap <strong>Allow</strong> for USB debugging, <strong>Connect</strong>, then <strong>Allow one-time access</strong> for device logs. Unplug the cable.</p></li></ol>
+<img class="hero" src="usb.png" width="1800" height="960" loading="lazy" alt="USB setup in pictures: click Set up on the PC, press Continue, then allow access on the phone">
+<h2>Try it</h2><p>Copy any text on the phone, then paste on the PC. It should be there within a second or two.</p>
+<h2>If your phone brand gets in the way</h2>
+<details open><summary>Xiaomi, Redmi and POCO</summary><p>In Developer options, also turn on <strong>Install via USB</strong> and <strong>USB debugging (Security settings)</strong>. Xiaomi may ask you to sign in to a Mi account first. Restart the phone, then press Continue again.</p></details>
+<details open><summary>realme, OPPO and OnePlus</summary><p>If CopyHop says a permission wasn't allowed, turn on <strong>Disable permission monitoring</strong> in Developer options and press Continue again. Then allow <strong>auto launch</strong> and <strong>background activity</strong> for CopyHop under its battery settings.</p></details>
+<details open><summary>"No phone found"</summary><p>Try another cable, because many only charge. When the phone asks what USB is for, choose <strong>File transfer</strong>. Samsung phones may also need <a href="https://developer.samsung.com/android-usb-driver">Samsung's USB driver</a>.</p></details>
+<h2>After you restart the phone</h2><p>Open CopyHop once and tap <strong>Allow one-time access</strong> if it asks. Android forgets that answer at every restart. To control the phone from the PC again, press <strong>Open</strong> once while the phone is on Wi-Fi.</p>
+<h2>Why Android makes this hard</h2><p>Since Android 10, apps in the background can't see what you copy. That stops apps from spying on your clipboard, and it applies to every sync app. The USB setup lets CopyHop notice when a copy happens. CopyHop doesn't use the accessibility permission for this, because that would let an app read your whole screen.</p>
+<h2>Is it safe?</h2><p>USB debugging is a developer tool, so treat it with care. After this setup, your phone accepts debugging connections over the network, but only from computers you have approved. <strong>Never tap Allow on a debugging question you didn't expect.</strong> To undo everything, turn off USB debugging. CopyHop keeps working, with one tap to send copies.</p>
+<a class="btn" href="https://github.com/stym01/copyhop/releases/latest/download/CopyHop-Setup.exe">Download for Windows</a><a class="btn alt" href="./">What CopyHop does</a>
+</main><footer>Made by <a href="https://github.com/stym01">stym01</a> · Didn't work on your phone? <a href="https://github.com/stym01/copyhop/issues">Tell me the model</a></footer></body></html>
