@@ -27,6 +27,8 @@ That's it. Copy something on your PC and paste it on your phone.
 
 Needs Windows 10 (version 1809) or 11, and Android 10 or newer.
 
+**This is a new, first release.** It is tested automatically on Windows and on emulated Android 10, 13 and 15 phones, but every phone brand behaves a little differently. If something is off on yours, [please tell me](https://github.com/stym01/copyhop/issues/new/choose).
+
 ## What it does
 
 | | |

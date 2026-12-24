@@ -153,7 +153,7 @@ public class MainActivity extends Activity {
         a.put(step("photos", "Photos: Allow all", "Sends new screenshots to your PC", LinkService.photosAllowed(this)));
         a.put(step("battery", "Run in the background", "Stops Android from closing the connection", batteryOk()));
         if (xiaomi()) a.put(step("autostart", "Autostart", "Xiaomi phones stop background apps without this", seen("autostart")));
-        a.put(step("keys", "Clipboard keyboard", "Your full history in any app. Turn on CopyHop in the list.", keysOk()));
+        a.put(step("keys", "Clipboard keyboard", "Your full history in any app. Turn on CopyHop in the list.", keysOk()).put("extra", true));
         if (oppo()) a.put(step("autolaunch", "Auto launch", "Battery usage, then allow auto launch and background activity", seen("autolaunch")));
         if (Build.VERSION.SDK_INT >= 33) a.put(step("tile", "Quick Settings button", "Swipe down and tap to send your clipboard", seen("tile")));
         return a;
@@ -172,7 +172,7 @@ public class MainActivity extends Activity {
             JSONArray a = setup();
             for (int i = 0; i < a.length(); i++) {
                 JSONObject s = a.getJSONObject(i);
-                if (!s.getBoolean("ok") && !asked.contains(s.getString("id"))) { asked.add(s.getString("id")); fix(s.getString("id")); return; }
+                if (!s.getBoolean("ok") && !s.optBoolean("extra") && !asked.contains(s.getString("id"))) { asked.add(s.getString("id")); fix(s.getString("id")); return; }
             }
         } catch (JSONException ignored) { }
         guiding = false;

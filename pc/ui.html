@@ -41,7 +41,7 @@ main{padding:4px 16px 90px}
 #more{width:100%;padding:13px;color:var(--a);font-weight:600}
 #toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,90px);background:var(--t);color:var(--bg);padding:11px 18px;border-radius:12px;transition:transform .18s;z-index:30;max-width:88vw;text-align:center;pointer-events:none}
 #toast.show{transform:translate(-50%,0)}
-dialog{border:0;border-radius:20px;background:var(--card);color:var(--t);padding:20px;width:min(430px,92vw);max-height:88vh;overflow:auto}
+dialog{position:fixed;top:0;right:0;bottom:0;left:0;margin:auto;height:-webkit-fit-content;height:fit-content;border:0;border-radius:20px;background:var(--card);color:var(--t);padding:20px;width:min(430px,92vw);max-height:88vh;overflow:auto}
 dialog::backdrop{background:#0008}
 dialog h2{margin:0 0 6px;font-size:19px}dialog p{margin:0 0 14px;color:var(--m)}
 .row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
@@ -57,6 +57,7 @@ textarea{width:100%;min-height:120px;background:var(--bg);border:1px solid var(-
 #drop{position:fixed;inset:12px;border:3px dashed var(--a);border-radius:20px;background:color-mix(in srgb,var(--bg) 90%,transparent);display:grid;place-items:center;font-size:20px;font-weight:600;z-index:40}
 .danger{color:var(--bad)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.nogap .top>*+*,.nogap #conn>*+*,.nogap .big>svg,.nogap .file>*+*,.nogap .row>*+*{margin-left:9px}.nogap .big>svg{margin:0 9px 0 0}.nogap .chips button+button{margin-left:7px}
 </style></head><body>
 <header>
  <div class="top"><h1>CopyHop</h1><div id="conn" role="status"><i></i><span>Connecting…</span></div>
@@ -71,6 +72,9 @@ textarea{width:100%;min-height:120px;background:var(--bg);border:1px solid var(-
 <dialog id="dlg"></dialog><input type="file" id="pick" multiple hidden>
 <script>
 "use strict";
+// phones that never updated their built-in browser lack spacing in flex rows
+{const t=document.createElement('div');t.style.cssText='display:flex;flex-direction:column;row-gap:1px;position:absolute';t.append(document.createElement('i'),document.createElement('i'));
+ document.body.append(t);if(t.scrollHeight!==1)document.documentElement.classList.add('nogap');t.remove()}
 const N=window.Native||null, $=s=>document.querySelector(s);
 const I={copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/>',
  pin:'<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.700 19.400l1.200-6L3.400 9.300l6-.7z"/>',
@@ -122,7 +126,7 @@ function card(it){
   else{await api('POST',`/api/items/${it.id}/copy`);toast('Copied')}});
  c.onclick=copy;c.onkeydown=e=>{if(e.key==='Enter'&&e.target===c)copy()};return c}
 function fileRow(it){const d=document.createElement('div');d.className='file';d.innerHTML=svg('file');const b=document.createElement('b');b.textContent=it.name;d.append(b);return d}
-function draw(){const l=$('#list');l.replaceChildren(...items.map(card));
+function draw(){const l=$('#list');l.textContent='';l.append(...items.map(card));
  if(!items.length){const e=document.createElement('div');e.className='empty';
   e.textContent=query?'Nothing matches that search.':kind?'Nothing here yet.':'Copy something on your PC and it will show up here.';l.append(e)}}
 async function load(more){const no=++loadNo;
@@ -195,10 +199,10 @@ $('#gear').onclick=run(async()=>{
  const u=document.createElement('input');u.type='checkbox';u.checked=s.startup;u.setAttribute('aria-label','Start with Windows');u.onchange=run(()=>api('POST','/api/startup',{on:u.checked}));row('Start with Windows',s.hotkey?'Open it any time with '+s.hotkey_name:'Runs quietly in the tray',u);
  row('History',`${s.count} items, ${size(s.bytes)} stored. Clearing keeps pinned items and files in Downloads.`,c)});
 function phoneSettings(){const s=JSON.parse(N.settings());show('<h2>Settings</h2>');
- for(const p of s.setup){let r;if(p.ok){r=document.createElement('span');r.className='done';r.textContent='On'}else r=doBtn('Allow',()=>N.fix(p.id));row(p.title,p.why,r)}
+ for(const p of s.setup){let r;if(p.ok){r=document.createElement('span');r.className='done';r.textContent='On'}else r=doBtn(p.extra?'Set up':'Allow',()=>N.fix(p.id));row(p.title,p.why,r)}
  for(const o of s.options){const c=document.createElement('input');c.type='checkbox';c.checked=o.on;c.setAttribute('aria-label',o.title);c.onchange=()=>N.set(o.id,c.checked);row(o.title,o.why,c)}
  row(s.pc||'Not paired',s.pc?'Paired PC':'Scan the QR code shown on your PC',s.pc?doBtn('Unpair',()=>{N.unpair();dlg.close()}):document.createElement('span'))}
-function setupBanner(){if(!N)return;const s=JSON.parse(N.settings()),left=s.setup.filter(p=>!p.ok).length,b=$('#banner');
+function setupBanner(){if(!N)return;const s=JSON.parse(N.settings()),left=s.setup.filter(p=>!p.ok&&!p.extra).length,b=$('#banner');
  b.hidden=!!s.pc&&!left;b.textContent=!s.pc?'Not paired yet. On your PC, open CopyHop, choose Pair, and scan the code with your camera.':`Finish setup: ${left} permission${left>1?'s':''} left`;
  b.onclick=()=>s.pc&&phoneSettings();if(dlg.open&&dlg.querySelector('.row'))phoneSettings();
  conn(s.connected,s.connected?'Connected to '+s.pc+(s.far?' over the internet':''):s.pc?'Looking for '+s.pc+'…':'Not paired')}

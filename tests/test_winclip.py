@@ -5,7 +5,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "pc"))
 import win32clipboard as cb, win32con, winclip
 from PIL import Image
-with winclip._Open(): empty = cb.CountClipboardFormats() == 0
+with winclip._Open(): empty = cb.EnumClipboardFormats(0) == 0
 saved = None if empty else winclip.read()
 if not empty and saved is None: print("SKIPPED: clipboard holds something I can't restore"); os._exit(0)
 tmp = Path(tempfile.mkdtemp()); got = []
